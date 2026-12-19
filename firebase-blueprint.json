@@ -1,0 +1,259 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer profile and optional commercial billing details.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Contact person full name or first name."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Account email address."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Contact phone number."
+        },
+        "preferredMode": {
+          "type": "string",
+          "enum": ["home", "business"],
+          "description": "Default service mode preference."
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional legal company name for commercial clients."
+        },
+        "inn": {
+          "type": "string",
+          "maxLength": 12,
+          "pattern": "^$|^[0-9]{10}$|^[0-9]{12}$",
+          "description": "Optional Russian tax ID (INN) for commercial invoicing."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["ownerId", "displayName", "email", "phone", "preferredMode", "companyName", "inn", "createdAt", "updatedAt"]
+    },
+    "Address": {
+      "title": "Address",
+      "description": "Saved Moscow residential or commercial object address belonging to a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "address": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 240
+        },
+        "district": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["home", "business"]
+        },
+        "defaultAreaSqm": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "label", "address", "district", "mode", "defaultAreaSqm", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Cleaning service booking created by an authenticated client.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["home", "business"]
+        },
+        "serviceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "serviceTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "areaSqm": {
+          "type": "number"
+        },
+        "zonesCount": {
+          "type": "number"
+        },
+        "frequencyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "frequencyLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "addonIds": {
+          "type": "array"
+        },
+        "addonLabels": {
+          "type": "array"
+        },
+        "promoCode": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "totalPrice": {
+          "type": "number"
+        },
+        "estimatedHours": {
+          "type": "number"
+        },
+        "crewSize": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "completed", "cancelled"]
+        },
+        "scheduledDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "scheduledTime": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "address": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 240
+        },
+        "district": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "contactName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 32
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "inn": {
+          "type": "string",
+          "maxLength": 12,
+          "pattern": "^$|^[0-9]{10}$|^[0-9]{12}$"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "mode",
+        "serviceId",
+        "serviceTitle",
+        "areaSqm",
+        "zonesCount",
+        "frequencyId",
+        "frequencyLabel",
+        "addonIds",
+        "addonLabels",
+        "promoCode",
+        "totalPrice",
+        "estimatedHours",
+        "crewSize",
+        "status",
+        "scheduledDate",
+        "scheduledTime",
+        "address",
+        "district",
+        "contactName",
+        "phone",
+        "companyName",
+        "inn",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile and billing details, accessible strictly by the owner."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/Address" },
+      "description": "Saved Moscow addresses scoped strictly under the owning user."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Cleaning bookings owned and readable strictly by their creator."
+    }
+  }
+}

@@ -1,0 +1,181 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core identity & validation primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMode(mode) {
+      return mode is string && (mode == 'home' || mode == 'business');
+    }
+
+    function isValidInn(inn) {
+      return inn is string && inn.size() <= 12 && (inn == '' || inn.matches('^[0-9]{10}$') || inn.matches('^[0-9]{12}$'));
+    }
+
+    function isValidStringList(listVal, maxLen) {
+      return listVal is list && listVal.size() <= maxLen && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= 100));
+    }
+
+    // Entity validation blueprints (called on both create and update; no existing()/diff() inside)
+    function isValidUserProfile(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.email is string && data.email.size() <= 160
+        && data.phone is string && data.phone.size() <= 32
+        && isValidMode(data.preferredMode)
+        && data.companyName is string && data.companyName.size() <= 160
+        && isValidInn(data.inn)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAddress(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 60
+        && data.address is string && data.address.size() >= 6 && data.address.size() <= 240
+        && data.district is string && data.district.size() >= 2 && data.district.size() <= 80
+        && isValidMode(data.mode)
+        && data.defaultAreaSqm is number && data.defaultAreaSqm >= 25 && data.defaultAreaSqm <= 2500
+        && data.createdAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidMode(data.mode)
+        && data.serviceId is string && data.serviceId.size() >= 1 && data.serviceId.size() <= 64
+        && data.serviceTitle is string && data.serviceTitle.size() >= 1 && data.serviceTitle.size() <= 120
+        && data.areaSqm is number && data.areaSqm >= 25 && data.areaSqm <= 2500
+        && data.zonesCount is number && data.zonesCount >= 1 && data.zonesCount <= 20
+        && data.frequencyId is string && data.frequencyId.size() >= 1 && data.frequencyId.size() <= 40
+        && data.frequencyLabel is string && data.frequencyLabel.size() >= 1 && data.frequencyLabel.size() <= 80
+        && isValidStringList(data.addonIds, 10)
+        && isValidStringList(data.addonLabels, 10)
+        && data.promoCode is string && data.promoCode.size() <= 32
+        && data.totalPrice is number && data.totalPrice >= 0 && data.totalPrice <= 5000000
+        && data.estimatedHours is number && data.estimatedHours >= 1 && data.estimatedHours <= 48
+        && data.crewSize is number && data.crewSize >= 1 && data.crewSize <= 20
+        && data.status is string && (data.status == 'pending' || data.status == 'confirmed' || data.status == 'completed' || data.status == 'cancelled')
+        && data.scheduledDate is string && data.scheduledDate.size() >= 8 && data.scheduledDate.size() <= 20
+        && data.scheduledTime is string && data.scheduledTime.size() >= 4 && data.scheduledTime.size() <= 32
+        && data.address is string && data.address.size() >= 6 && data.address.size() <= 240
+        && data.district is string && data.district.size() >= 2 && data.district.size() <= 80
+        && data.contactName is string && data.contactName.size() >= 2 && data.contactName.size() <= 120
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 32
+        && data.companyName is string && data.companyName.size() <= 160
+        && isValidInn(data.inn)
+        && data.notes is string && data.notes.size() <= 600
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Users private profile (PII strictly owner-only)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && incoming().keys().hasAll(['ownerId', 'displayName', 'email', 'phone', 'preferredMode', 'companyName', 'inn', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'displayName', 'email', 'phone', 'preferredMode', 'companyName', 'inn', 'createdAt', 'updatedAt'])
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'preferredMode', 'companyName', 'inn', 'updatedAt']);
+
+      // Saved Moscow addresses subcollection scoped strictly under the owner
+      match /addresses/{addressId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(addressId) && request.auth.uid == userId;
+
+        allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(addressId)
+          && request.auth.uid == userId
+          && incoming().keys().hasAll(['ownerId', 'label', 'address', 'district', 'mode', 'defaultAreaSqm', 'createdAt'])
+          && incoming().keys().hasOnly(['ownerId', 'label', 'address', 'district', 'mode', 'defaultAreaSqm', 'createdAt'])
+          && isValidAddress(incoming())
+          && incoming().createdAt == request.time;
+
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(addressId) && request.auth.uid == userId && existing().ownerId == request.auth.uid;
+      }
+    }
+
+    // Cleaning orders (strict owner isolation + terminal state lock + action-based cancel)
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && existing().ownerId == request.auth.uid;
+
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(orderId)
+        && incoming().keys().hasAll([
+          'ownerId', 'mode', 'serviceId', 'serviceTitle', 'areaSqm', 'zonesCount',
+          'frequencyId', 'frequencyLabel', 'addonIds', 'addonLabels', 'promoCode',
+          'totalPrice', 'estimatedHours', 'crewSize', 'status', 'scheduledDate',
+          'scheduledTime', 'address', 'district', 'contactName', 'phone',
+          'companyName', 'inn', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'ownerId', 'mode', 'serviceId', 'serviceTitle', 'areaSqm', 'zonesCount',
+          'frequencyId', 'frequencyLabel', 'addonIds', 'addonLabels', 'promoCode',
+          'totalPrice', 'estimatedHours', 'crewSize', 'status', 'scheduledDate',
+          'scheduledTime', 'address', 'district', 'contactName', 'phone',
+          'companyName', 'inn', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && isValidOrder(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Only action allowed for client on an order is cancelling a pending order
+      allow update: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && existing().status == 'pending'
+        && incoming().status == 'cancelled'
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+    }
+  }
+}

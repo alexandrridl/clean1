@@ -1,0 +1,6 @@
+{
+  "name": "KATHARO — Архитектурный клининг в Москве",
+  "description": "Премиальная клининговая студия KATHARO в Москве для квартир и коммерческих пространств с онлайн-калькулятором стоимости и личным кабинетом клиента.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

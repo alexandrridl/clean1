@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  --font-serif: "Lora", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Map semantic tokens to dynamic CSS variables driven by [data-theme] */
+  --color-canvas: var(--theme-canvas);
+  --color-surface: var(--theme-surface);
+  --color-surface-subtle: var(--theme-surface-subtle);
+  --color-ink: var(--theme-ink);
+  --color-ink-secondary: var(--theme-ink-secondary);
+  --color-ink-muted: var(--theme-ink-muted);
+  --color-line: var(--theme-line);
+  --color-line-strong: var(--theme-line-strong);
+  --color-accent: var(--theme-accent);
+  --color-accent-hover: var(--theme-accent-hover);
+  --color-accent-soft: var(--theme-accent-soft);
+  --color-summary-bg: var(--theme-summary-bg);
+  --color-summary-accent: var(--theme-summary-accent);
+}
+
+/* Cozy warm alabaster & eucalyptus-sage mood for residential clients */
+:root,
+[data-theme="home"] {
+  --theme-canvas: #F8F5F0;
+  --theme-canvas-rgb: 248, 245, 240;
+  --theme-surface: #FFFDF9;
+  --theme-surface-subtle: #F2EDE5;
+  --theme-ink: #1D1A16;
+  --theme-ink-secondary: #5E564D;
+  --theme-ink-muted: #786E63;
+  --theme-line: rgba(29, 26, 22, 0.09);
+  --theme-line-strong: rgba(29, 26, 22, 0.16);
+  --theme-accent: #2D5A43;
+  --theme-accent-hover: #214533;
+  --theme-accent-soft: #E9F1EC;
+  --theme-summary-bg: #1E1A16;
+  --theme-summary-accent: #95C9AC;
+  --theme-radius-card: 1.75rem;
+  --theme-radius-inner: 1.15rem;
+  --theme-header-bg: rgba(248, 245, 240, 0.94);
+  --theme-display-font: var(--font-serif);
+  --theme-display-tracking: -0.02em;
+  --theme-display-weight: 500;
+}
+
+/* Crisp architectural platinum & steel-cobalt mood for commercial clients */
+[data-theme="business"] {
+  --theme-canvas: #F1F4F8;
+  --theme-canvas-rgb: 241, 244, 248;
+  --theme-surface: #FFFFFF;
+  --theme-surface-subtle: #E8EDF4;
+  --theme-ink: #0A101D;
+  --theme-ink-secondary: #485366;
+  --theme-ink-muted: #647084;
+  --theme-line: rgba(10, 16, 29, 0.09);
+  --theme-line-strong: rgba(10, 16, 29, 0.17);
+  --theme-accent: #0057B8;
+  --theme-accent-hover: #004391;
+  --theme-accent-soft: #E6EFFA;
+  --theme-summary-bg: #0B1220;
+  --theme-summary-accent: #7EB8FA;
+  --theme-radius-card: 1rem;
+  --theme-radius-inner: 0.7rem;
+  --theme-header-bg: rgba(241, 244, 248, 0.94);
+  --theme-display-font: var(--font-sans);
+  --theme-display-tracking: -0.035em;
+  --theme-display-weight: 600;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--theme-canvas);
+    color: var(--theme-ink);
+  }
+
+  /* Lenis smooth scrolling setup */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--theme-canvas);
+    color: var(--theme-ink);
+    transition: background-color 380ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 380ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  .font-display {
+    font-family: var(--theme-display-font);
+    letter-spacing: var(--theme-display-tracking);
+    font-weight: var(--theme-display-weight);
+  }
+
+  .surface-card {
+    background-color: rgba(255, 255, 255, 0.91);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--theme-radius-card);
+    box-shadow: 0 10px 36px rgba(10, 16, 29, 0.045);
+    transition: background-color 380ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 380ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-radius 380ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  [data-theme="home"] .surface-card {
+    background-color: rgba(255, 253, 249, 0.9);
+  }
+
+  .surface-inner {
+    border-radius: var(--theme-radius-inner);
+    transition: border-radius 380ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 200ms ease,
+      background-color 200ms ease;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: var(--theme-accent);
+  }
+
+  /* Custom refined range slider */
+  input[type="range"].studio-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--theme-line-strong);
+    cursor: pointer;
+  }
+
+  input[type="range"].studio-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background: #FFFFFF;
+    border: 2px solid var(--theme-accent);
+    box-shadow: 0 2px 8px rgba(11, 13, 18, 0.18);
+    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 300ms ease;
+  }
+
+  input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+
+  input[type="range"].studio-slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background: #FFFFFF;
+    border: 2px solid var(--theme-accent);
+    box-shadow: 0 2px 8px rgba(11, 13, 18, 0.18);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
