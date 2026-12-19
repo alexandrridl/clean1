@@ -56,12 +56,12 @@ export const AUDIENCE_CONTENT: Record<AudienceMode, AudienceContent> = {
       'Бережно ухаживаем за квартирами, пентхаусами и загородными домами. Натуральные составы без резкого запаха, проверенные специалисты и прозрачный расчёт до начала уборки.',
     heroPrimaryCta: 'Рассчитать стоимость',
     heroSecondaryCta: 'Как мы работаем',
-    heroImage: '/src/assets/images/home_hero_interior_1797688563722.jpg',
+    heroImage: `${import.meta.env.BASE_URL}src/assets/images/home_hero_interior_1797688563722.jpg`,
     heroImageAlt: 'Светлая гостиная в московском пентхаусе с панорамным видом после уборки',
     heroImageCaption: 'Пентхаус на Пречистенской набережной · 180 м²',
-    upperBgImage: '/src/assets/images/bg_home_upper_sunlight_1797691984536.jpg',
+    upperBgImage: `${import.meta.env.BASE_URL}src/assets/images/bg_home_upper_sunlight_1797691984536.jpg`,
     upperBgAlt: 'Утренний свет, тень ветвей эвкалипта и стакан чистой воды на травертине',
-    lowerBgImage: '/src/assets/images/bg_home_linen_macro_1797690575188.jpg',
+    lowerBgImage: `${import.meta.env.BASE_URL}src/assets/images/bg_home_linen_macro_1797690575188.jpg`,
     lowerBgAlt: 'Макро-текстура свежевыстиранного белоснежного льна',
     heroMetrics: [
       { value: '48 мин', label: 'Среднее время подтверждения выезда в пределах ТТК' },
@@ -72,13 +72,13 @@ export const AUDIENCE_CONTENT: Record<AudienceMode, AudienceContent> = {
     showcaseTitle: 'Внимание к натуральным материалам',
     showcaseSubtitle:
       'Мрамор, массив дуба, латунь и панорамное остекление требуют отдельных нейтральных средств. Мы подбираем уход под отделку вашей квартиры.',
-    showcasePrimaryImage: '/src/assets/images/home_kitchen_marble_1797688563563.jpg',
+    showcasePrimaryImage: `${import.meta.env.BASE_URL}src/assets/images/home_kitchen_marble_1797688563563.jpg`,
     showcasePrimaryAlt: 'Безупречно чистая кухня с островом из белого мрамора и матовыми фасадами',
     showcasePrimaryTitle: 'Кухни и каменные поверхности',
     showcasePrimaryDesc:
       'Деликатно очищаем столешницы из мрамора и кварца без абразивов. Полируем смесители из матовой стали, снимаем следы жира с вытяжек и скрытых фасадов.',
     showcasePrimaryMeta: 'Нейтральные по кислотности средства · без разводов и запаха',
-    showcaseSecondaryImage: '/src/assets/images/home_bathroom_spa_1797688565082.jpg',
+    showcaseSecondaryImage: `${import.meta.env.BASE_URL}src/assets/images/home_bathroom_spa_1797688565082.jpg`,
     showcaseSecondaryAlt: 'Светлая ванная комната с прозрачной душевой перегородкой без водного камня',
     showcaseSecondaryTitle: 'Ванные комнаты и стекло',
     showcaseSecondaryDesc:
@@ -237,12 +237,12 @@ export const AUDIENCE_CONTENT: Record<AudienceMode, AudienceContent> = {
       'Обслуживаем штаб-квартиры, бутики, медицинские центры и деловые пространства класса А. Выезд в нерабочие часы, работа по договору и ЭДО, закреплённый менеджер объекта.',
     heroPrimaryCta: 'Рассчитать смету',
     heroSecondaryCta: 'Стандарты работы',
-    heroImage: '/src/assets/images/business_hero_office_1797688562879.jpg',
+    heroImage: `${import.meta.env.BASE_URL}src/assets/images/business_hero_office_1797688562879.jpg`,
     heroImageAlt: 'Современный атриум и стеклянный ресепшн офиса класса А в Москва-Сити',
     heroImageCaption: 'Штаб-квартира класса А, Пресненская наб. · 1 400 м²',
-    upperBgImage: '/src/assets/images/bg_biz_upper_glass_1797691986627.jpg',
+    upperBgImage: `${import.meta.env.BASE_URL}src/assets/images/bg_biz_upper_glass_1797691986627.jpg`,
     upperBgAlt: 'Рифлёные стеклянные перегородки офисного коридора класса А в дневном свете',
-    lowerBgImage: '/src/assets/images/bg_biz_marble_tiles_1797691987365.jpg',
+    lowerBgImage: `${import.meta.env.BASE_URL}src/assets/images/bg_biz_marble_tiles_1797691987365.jpg`,
     lowerBgAlt: 'Светлая архитектурная плитка из белого мрамора с чёткой геометрией швов',
     heroMetrics: [
       { value: '24/7', label: 'Ночные и утренние смены без помех для сотрудников' },
@@ -253,13 +253,13 @@ export const AUDIENCE_CONTENT: Record<AudienceMode, AudienceContent> = {
     showcaseTitle: 'Чистота как часть репутации бренда',
     showcaseSubtitle:
       'В переговорной, на ресепшене и в торговом зале каждая деталь влияет на впечатление гостей и партнёров. Мы поддерживаем стандарт отеля 5* ежедневно.',
-    showcasePrimaryImage: '/src/assets/images/business_boardroom_glass_1797688564242.jpg',
+    showcasePrimaryImage: `${import.meta.env.BASE_URL}src/assets/images/business_boardroom_glass_1797688564242.jpg`,
     showcasePrimaryAlt: 'Стеклянная переговорная комната с идеально чистым столом и панорамным видом',
     showcasePrimaryTitle: 'Офисы и переговорные залы',
     showcasePrimaryDesc:
       'Поддерживаем безупречную прозрачность акустических перегородок, очищаем рабочие станции и технику антистатическими составами без следов и запаха.',
     showcasePrimaryMeta: 'Утренние и ночные смены · тихий инвентарь',
-    showcaseSecondaryImage: '/src/assets/images/business_showroom_atrium_1797688566438.jpg',
+    showcaseSecondaryImage: `${import.meta.env.BASE_URL}src/assets/images/business_showroom_atrium_1797688566438.jpg`,
     showcaseSecondaryAlt: 'Минималистичный шоурум и стойка ресепшн из травертина с витринным остеклением',
     showcaseSecondaryTitle: 'Шоурумы, бутики и клиники',
     showcaseSecondaryDesc:
