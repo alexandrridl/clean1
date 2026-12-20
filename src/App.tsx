@@ -62,10 +62,10 @@ function StudioApp() {
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.13,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 1.05,
+      touchMultiplier: 1.5,
     });
     lenisRef.current = lenis;
 
@@ -101,46 +101,47 @@ function StudioApp() {
     if (prefersReduced || !rootRef.current) return;
 
     const ctx = gsap.context(() => {
-      // Gentle hero entrance (starts mostly visible so first paint is never blank)
+      // Snappy hero entrance (mostly visible immediately on first paint)
       gsap.from('.hero-reveal', {
-        y: 18,
-        opacity: 0.25,
-        duration: 0.7,
-        stagger: 0.08,
-        ease: 'power3.out',
+        y: 12,
+        opacity: 0.85,
+        duration: 0.45,
+        stagger: 0.05,
+        ease: 'power2.out',
         clearProps: 'transform,opacity',
       });
 
-      // Scroll reveals for editorial sections
+      // Responsive scroll reveals — trigger right as elements enter view so content never feels slow to appear
       gsap.utils.toArray<HTMLElement>('.gsap-reveal').forEach((el) => {
         gsap.from(el, {
-          y: 26,
+          y: 14,
           opacity: 0,
-          duration: 0.75,
+          duration: 0.42,
           ease: 'power2.out',
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: el,
-            start: 'top 88%',
+            start: 'top 96%',
             once: true,
           },
         });
       });
 
-      // Subtle parallax motion on showcase photography
+      // Lightweight GPU-only vertical parallax (static scale avoids texture resampling on every frame)
       gsap.utils.toArray<HTMLElement>('.gsap-parallax').forEach((el) => {
+        gsap.set(el, { scale: 1.04, force3D: true });
         gsap.fromTo(
           el,
-          { y: -14, scale: 1.04 },
+          { y: -10 },
           {
-            y: 14,
-            scale: 1.04,
+            y: 10,
             ease: 'none',
+            force3D: true,
             scrollTrigger: {
               trigger: el.parentElement || el,
               start: 'top bottom',
               end: 'bottom top',
-              scrub: true,
+              scrub: 0.25,
             },
           },
         );
@@ -295,6 +296,7 @@ function StudioApp() {
                 alt={content.heroImageAlt}
                 mode={mode}
                 loading="eager"
+                fetchPriority="high"
                 className="w-full h-full"
               />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
@@ -359,7 +361,7 @@ function StudioApp() {
                     src={content.showcasePrimaryImage}
                     alt={content.showcasePrimaryAlt}
                     mode={mode}
-                    loading="lazy"
+                    loading="eager"
                     className="gsap-parallax w-full h-full"
                   />
                 </div>
@@ -382,7 +384,7 @@ function StudioApp() {
                     src={content.showcaseSecondaryImage}
                     alt={content.showcaseSecondaryAlt}
                     mode={mode}
-                    loading="lazy"
+                    loading="eager"
                     className="gsap-parallax w-full h-full"
                   />
                 </div>

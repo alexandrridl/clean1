@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AUDIENCE_CONTENT } from '../data/content';
+import { resolveAssetUrl } from '../data/imageAssets';
 import type { AudienceMode } from '../types';
 
 interface SceneBackgroundProps {
@@ -17,8 +18,11 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 
 /**
  * Pure editorial dual-photo backdrop (zero 3D / WebGL).
- * Upper sections showcase crisp sunlight/travertine (home) or fluted architectural glass (business).
- * Lower sections smoothly cross-fade into tactile white linen folds (home) or beveled white marble tiles (business).
+ * Optimized for 60 FPS scrolling:
+ * - Caches maxScroll via ResizeObserver (no forced layout reads inside scroll frames).
+ * - Animates only GPU-composited opacity and translate3d (no dynamic scale resampling).
+ * - Hides whichever layer is at opacity 0 via visibility:hidden to save GPU fill-rate.
+ * - Preloads the inactive audience mode's background textures during idle time.
  */
 export function SceneBackground({ mode }: SceneBackgroundProps) {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -27,6 +31,29 @@ export function SceneBackground({ mode }: SceneBackgroundProps) {
   const upperImgRef = useRef<HTMLImageElement | null>(null);
   const lowerImgRef = useRef<HTMLImageElement | null>(null);
 
+  // Idle preload of the inactive mode's photos so switching modes feels instant
+  useEffect(() => {
+    const otherMode: AudienceMode = mode === 'home' ? 'business' : 'home';
+    const other = AUDIENCE_CONTENT[otherMode];
+    const urls = [
+      other.upperBgImage,
+      other.lowerBgImage,
+      other.heroImage,
+      other.showcasePrimaryImage,
+      other.showcaseSecondaryImage,
+    ].map(resolveAssetUrl);
+
+    const timer = window.setTimeout(() => {
+      urls.forEach((url) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = url;
+      });
+    }, 600);
+
+    return () => window.clearTimeout(timer);
+  }, [mode]);
+
   useEffect(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
@@ -34,18 +61,25 @@ export function SceneBackground({ mode }: SceneBackgroundProps) {
 
     let rafId = 0;
     let lastStage = '';
+    let maxScroll = Math.max(
+      1,
+      document.documentElement.scrollHeight - window.innerHeight,
+    );
 
-    const applyScrollVisuals = () => {
-      rafId = 0;
-      const maxScroll = Math.max(
+    const measure = () => {
+      maxScroll = Math.max(
         1,
         document.documentElement.scrollHeight - window.innerHeight,
       );
+    };
+
+    const applyScrollVisuals = () => {
+      rafId = 0;
       const progress = clamp01(window.scrollY / maxScroll);
 
       // Clean cross-fade between upper editorial photo and lower macro material photo
-      const upperFade = 1 - smoothstep(0.24, 0.44, progress);
-      const lowerFade = smoothstep(0.22, 0.44, progress);
+      const upperOpacity = (1 - smoothstep(0.24, 0.44, progress)) * 0.92;
+      const lowerOpacity = smoothstep(0.22, 0.44, progress) * 0.92;
 
       const stage =
         progress < 0.24 ? 'upper-bg' : progress < 0.44 ? 'transition' : 'lower-bg';
@@ -58,41 +92,71 @@ export function SceneBackground({ mode }: SceneBackgroundProps) {
       }
 
       if (upperLayerRef.current) {
-        upperLayerRef.current.style.opacity = String(upperFade * 0.92);
+        const visible = upperOpacity > 0.002;
+        upperLayerRef.current.style.visibility = visible ? 'visible' : 'hidden';
+        if (visible) {
+          upperLayerRef.current.style.opacity = upperOpacity.toFixed(3);
+        }
       }
+
       if (lowerLayerRef.current) {
-        lowerLayerRef.current.style.opacity = String(lowerFade * 0.92);
+        const visible = lowerOpacity > 0.002;
+        lowerLayerRef.current.style.visibility = visible ? 'visible' : 'hidden';
+        if (visible) {
+          lowerLayerRef.current.style.opacity = lowerOpacity.toFixed(3);
+        }
       }
 
       if (!prefersReduced) {
-        if (upperImgRef.current) {
-          upperImgRef.current.style.transform = `scale(${1.02 + progress * 0.06}) translateY(${progress * -28}px)`;
+        if (upperImgRef.current && upperOpacity > 0.002) {
+          const y = (-progress * 26).toFixed(1);
+          upperImgRef.current.style.transform = `translate3d(0, ${y}px, 0) scale(1.04)`;
         }
-        if (lowerImgRef.current) {
-          lowerImgRef.current.style.transform = `scale(${1.04 + (1 - progress) * 0.03}) translateY(${(progress - 0.65) * -28}px)`;
+        if (lowerImgRef.current && lowerOpacity > 0.002) {
+          const y = ((progress - 0.65) * -22).toFixed(1);
+          lowerImgRef.current.style.transform = `translate3d(0, ${y}px, 0) scale(1.04)`;
         }
       }
     };
 
-    const onScrollOrResize = () => {
+    const onScroll = () => {
       if (rafId) return;
       rafId = window.requestAnimationFrame(applyScrollVisuals);
     };
 
-    window.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    const onResize = () => {
+      measure();
+      onScroll();
+    };
 
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            measure();
+          })
+        : null;
+    if (resizeObserver) {
+      resizeObserver.observe(document.body);
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+
+    measure();
     applyScrollVisuals();
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScrollOrResize);
-      window.removeEventListener('resize', onScrollOrResize);
+      if (resizeObserver) resizeObserver.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
     };
   }, [mode]);
 
   const content = AUDIENCE_CONTENT[mode];
   const isHome = mode === 'home';
+  const lowerSrc = resolveAssetUrl(content.lowerBgImage);
+  const upperSrc = resolveAssetUrl(content.upperBgImage);
 
   return (
     <div
@@ -100,25 +164,28 @@ export function SceneBackground({ mode }: SceneBackgroundProps) {
       data-scroll-stage="upper-bg"
       data-testid="editorial-backdrop"
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[var(--theme-canvas)] transition-colors duration-500"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[var(--theme-canvas)]"
+      style={{ contain: 'strict' }}
     >
       {/* LOWER SECTIONS BACKDROP: white linen macro (home) or beveled white marble tiles (business) */}
       <div
         ref={lowerLayerRef}
-        className="absolute inset-0 will-change-opacity"
-        style={{ opacity: 0 }}
+        className="absolute inset-0 will-change-[opacity]"
+        style={{ opacity: 0, visibility: 'hidden' }}
       >
         <img
           ref={lowerImgRef}
-          key={content.lowerBgImage}
-          src={content.lowerBgImage}
+          key={lowerSrc}
+          src={lowerSrc}
           alt=""
+          decoding="async"
           referrerPolicy="no-referrer"
           className="h-full w-full object-cover will-change-transform"
+          style={{ transform: 'translate3d(0, 0, 0) scale(1.04)' }}
         />
         {/* Light breathable tint so texture and tile seams remain crisp and unmistakably visible */}
         <div
-          className="absolute inset-0 transition-colors duration-500"
+          className="absolute inset-0"
           style={{
             background: isHome
               ? 'linear-gradient(180deg, rgba(248,245,240,0.38) 0%, rgba(248,245,240,0.14) 50%, rgba(248,245,240,0.32) 100%)'
@@ -130,20 +197,23 @@ export function SceneBackground({ mode }: SceneBackgroundProps) {
       {/* UPPER SECTIONS BACKDROP: morning sunlight & water on travertine (home) or fluted architectural glass (business) */}
       <div
         ref={upperLayerRef}
-        className="absolute inset-0 will-change-opacity"
-        style={{ opacity: 0.92 }}
+        className="absolute inset-0 will-change-[opacity]"
+        style={{ opacity: 0.92, visibility: 'visible' }}
       >
         <img
           ref={upperImgRef}
-          key={content.upperBgImage}
-          src={content.upperBgImage}
+          key={upperSrc}
+          src={upperSrc}
           alt=""
+          decoding="async"
+          fetchPriority="high"
           referrerPolicy="no-referrer"
           className="h-full w-full object-cover will-change-transform"
+          style={{ transform: 'translate3d(0, 0, 0) scale(1.04)' }}
         />
         {/* Soft vertical gradient veil protecting centered hero readability while keeping photo vibrant across sides */}
         <div
-          className="absolute inset-0 transition-colors duration-500"
+          className="absolute inset-0"
           style={{
             background: isHome
               ? 'radial-gradient(ellipse 68% 66% at 50% 30%, rgba(248,245,240,0.72) 0%, rgba(248,245,240,0.34) 58%, rgba(248,245,240,0.08) 100%), linear-gradient(180deg, rgba(248,245,240,0.38) 0%, rgba(248,245,240,0.08) 50%, rgba(248,245,240,0.38) 100%)'

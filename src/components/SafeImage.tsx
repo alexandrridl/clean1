@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Building2, Home } from 'lucide-react';
+import { resolveAssetUrl } from '../data/imageAssets';
 import type { AudienceMode } from '../types';
 
 interface SafeImageProps {
@@ -8,6 +9,7 @@ interface SafeImageProps {
   mode: AudienceMode;
   className?: string;
   loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 export function SafeImage({
@@ -16,6 +18,7 @@ export function SafeImage({
   mode,
   className = '',
   loading = 'eager',
+  fetchPriority = 'auto',
 }: SafeImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -40,12 +43,16 @@ export function SafeImage({
     );
   }
 
+  const resolvedSrc = resolveAssetUrl(src);
+
   return (
     <img
-      key={src}
-      src={src}
+      key={resolvedSrc}
+      src={resolvedSrc}
       alt={alt}
       loading={loading}
+      decoding="async"
+      fetchPriority={fetchPriority}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={`object-cover transition-opacity duration-300 ${className}`}
